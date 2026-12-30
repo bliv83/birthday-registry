@@ -157,7 +157,6 @@ footer p{margin:0;max-width:52ch}
 </style>
 <div class="in">
 <div><h3>Changed your mind?</h3><p>Open your gift again on the same phone or computer and put it back on the shelf. On another device? Ask the person who sent you this link.</p></div>
-<div><h3>Who sees your name?</h3><p>Only the person who manages the list. Other guests just see that a gift is taken.</p></div>
 </div>
 </footer>
 
@@ -204,6 +203,7 @@ input[type=text]{width:100%;height:50px;border:2px solid var(--ink);border-radiu
 <div id="toast" role="status"></div>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.119.2/dist/umd/supabase.js" integrity="sha384-A97u3Qnt9GZHURO9YJZRe7VQgGUeFzcv6I1oIGnUTxQrCxnpQMwR0/G8F2zt9abZ" crossorigin="anonymous" defer></script>
+<script>window.REGISTRY_API='https://api.zuziis40.tigc.nl';</script>
 <script>
 {
 // The shared list. This key is meant to be public: it can only read what's taken and call the claim functions.
@@ -295,8 +295,7 @@ function drawDialog(){
     f.append(el('label',{textContent:m.length?`How many more? ${n} still needed`:`How many? ${n} still needed`}),el('div',{className:'step'},mi,o,pl));
   }
   f.append(el('label',{htmlFor:'nm',textContent:'Your first name'}),el('input',{type:'text',id:'nm',autocomplete:'given-name',maxLength:40,value:typed}),
-    m.length?'':el('p',{id:'err',className:'err',role:'alert'}),el('button',{className:'go',textContent:g.q>1?'Give these plates':"I'll give this"}),
-    el('p',{className:'small',textContent:'Only the person who manages the list sees your name.'}));
+    m.length?'':el('p',{id:'err',className:'err',role:'alert'}),el('button',{className:'go',textContent:g.q>1?'Give these plates':"I'll give this"}));
   f.onsubmit=e=>{e.preventDefault();claim(open,f)};
   act.append(f);
 }
