@@ -236,8 +236,7 @@ function paint(id,pop){
 function paintAll(){
   GIFTS.forEach(g=>paint(g.id));
   const free=GIFTS.filter(g=>left(g)>0).length,t=GIFTS.length;
-  const fresh=!taken||free===t;
-  $('count').replaceChildren(fresh?`${t} gifts to choose from.`:free?`${t-free} wrapped, ${free} still on the shelves`:'Every gift is wrapped. Thank you!',...(fresh?[el('br'),"Pick a gift, write your name, don't forget to order it :)"]:[]));
+  $('count').replaceChildren(free?`${free} gifts to choose from.`:'Every gift is wrapped. Thank you!',...(free?[el('br'),"Pick a gift, write your name, don't forget to order it :)"]:[]));
 }
 function apply(id,n){
   if(!by[id]||!taken)return;
