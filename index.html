@@ -54,7 +54,7 @@ h1{font-size:clamp(38px,5vw,64px)}
 <h1><span class="vh">40th </span>birthday gift list</h1>
 <p>Choose a gift and leave your first name. It gets wrapped straight away, so everyone with this link can see it's taken.</p>
 <p class="count" id="count" aria-live="polite">18 gifts to choose from</p>
-<button type="button" class="link" id="hide">Is it your birthday? Hide what's taken</button>
+
 </div>
 </div>
 </header>
@@ -213,7 +213,7 @@ const GIFTS=[{"id":"lemon-jug","n":"Lemon Leaf jug vase","d":"16 x 21 cm","q":1,
 const $=id=>document.getElementById(id), by=Object.fromEntries(GIFTS.map(g=>[g.id,g]));
 const el=(tag,props={},...kids)=>{const e=Object.assign(document.createElement(tag),props);e.append(...kids);return e};
 const store={get(k,d){try{return JSON.parse(localStorage.getItem('reg40:'+k))??d}catch{return d}},set(k,v){try{localStorage.setItem('reg40:'+k,JSON.stringify(v))}catch{}}};
-let taken=null, mine=store.get('mine',{}), hidden=store.get('hidden',false), open=null, live=false, timer;
+let taken=null, mine=store.get('mine',{}), open=null, live=false, timer;
 
 async function call(path,body){
   const r=await fetch(API+'/rest/v1/'+path,{method:body?'POST':'GET',headers:{apikey:KEY,...(body&&{'Content-Type':'application/json'})},body:body&&JSON.stringify(body),cache:'no-store',signal:AbortSignal.timeout?.(12000)});
@@ -227,24 +227,23 @@ function toast(t){const e=$('toast');e.textContent=t;e.classList.add('on');clear
 
 function paint(id,pop){
   const g=by[id],b=$('g-'+id),st=b.querySelector('.st'),n=left(g),m=mineQty(id);
-  const full=!hidden&&taken&&n<=0;
+  const full=taken&&n<=0;
   b.classList.toggle('is-taken',!!full);
   b.classList.toggle('gone',!!full&&!m);
   if(pop&&full){b.classList.remove('pop');void b.offsetWidth;b.classList.add('pop')}
-  st.textContent=hidden||!taken?'':m?(g.q>1?`You're giving ${m}`+(n?`, ${n} still needed`:''):"You're giving this"):full?'Taken':g.q>1&&n<g.q?`${n} still needed`:'';
+  st.textContent=!taken?'':m?(g.q>1?`You're giving ${m}`+(n?`, ${n} still needed`:''):"You're giving this"):full?'Taken':g.q>1&&n<g.q?`${n} still needed`:'';
 }
 function paintAll(){
   GIFTS.forEach(g=>paint(g.id));
   const free=GIFTS.filter(g=>left(g)>0).length,t=GIFTS.length;
-  $('count').textContent=hidden?"What's taken is hidden on this device":!taken||free===t?`${t} gifts to choose from`:free?`${t-free} wrapped, ${free} still on the shelves`:'Every gift is wrapped. Thank you!';
-  $('hide').textContent=hidden?"Show what's taken again":"Is it your birthday? Hide what's taken";
+  $('count').textContent=!taken||free===t?`${t} gifts to choose from`:free?`${t-free} wrapped, ${free} still on the shelves`:'Every gift is wrapped. Thank you!';
 }
 function apply(id,n){
   if(!by[id]||!taken)return;
   const was=taken[id];if(was===n)return;
   taken[id]=n;paintAll();
   if(n>was)paint(id,true);
-  if(!hidden&&n>was&&!busy)toast(left(by[id])<=0?`${by[id].n}: just taken`:`${by[id].n}: ${left(by[id])} still needed`);
+  if(n>was&&!busy)toast(left(by[id])<=0?`${by[id].n}: just taken`:`${by[id].n}: ${left(by[id])} still needed`);
   if(open===id&&!busy)drawDialog();
   if(manageKey)loadManage();
 }
@@ -273,13 +272,12 @@ let busy=false,qty=1;
 const err=t=>{const e=$('err');if(e)e.textContent=t};
 const ERR={taken:n=>n>0?`Only ${n} left now. Lower the number and try again.`:'Someone just took this one. Have a look at what else is on the shelves.',name:()=>'Fill in your first name, up to 40 letters.',unknown:()=>"This gift isn't on the list any more. Reload the page.",net:()=>"That didn't get through. Check your connection and try again."};
 function drawDialog(){
-  const g=by[open],n=left(g),m=mine[open]||[],act=$('act'),full=!hidden&&taken&&n<=0;
+  const g=by[open],n=left(g),m=mine[open]||[],act=$('act'),full=taken&&n<=0;
   const typed=$('nm')?.value??store.get('name','');
   $('dt').textContent=g.n;$('dd').textContent=g.d;
   $('pic').replaceChildren($('g-'+open).querySelector(full?'.wrap':'.obj').cloneNode(true));
   $('shops').replaceChildren(...g.l.map(([s,u,what])=>el('a',{href:u,target:'_blank',rel:'noopener noreferrer',textContent:(what?what+' at ':'View at ')+s})));
   act.replaceChildren();
-  if(hidden){act.append(el('p',{textContent:"You've hidden what's taken on this device, so you can't choose gifts here."}));return}
   if(m.length){
     const k=mineQty(open);
     act.append(el('p',{style:'margin-top:20px;font-weight:650',textContent:g.q>1?`You're giving ${k} of the ${g.q}. Thank you!`:"You're giving this. Thank you!"}),
@@ -337,7 +335,6 @@ document.querySelectorAll('.gift').forEach(b=>b.onclick=()=>{open=b.dataset.id;q
 $('x').onclick=()=>dlg.close();
 dlg.onclick=e=>{if(e.target===dlg)dlg.close()};
 dlg.onclose=()=>{open=null};
-$('hide').onclick=()=>{hidden=!hidden;store.set('hidden',hidden);paintAll()};
 
 // Private view for the person who manages the list: open the page with #manage=<key>
 let manageKey=null;
